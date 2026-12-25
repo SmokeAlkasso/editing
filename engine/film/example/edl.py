@@ -39,4 +39,4 @@ EYE={25:[.585,.36]}
 for e in E:
     if e['k'] in G:e['grade']=G[e['k']]
     if e['k'] in EYE:e['eye']=EYE[e['k']]
-json.dump(E,open('/home/user/edit1/edl.json','w'),indent=1);print(len(E),'shots',sum(e['n'] for e in E),'beats',len(set(M)),'different transitions + ending')
+json.dump(E,open('/home/user/edit1/edl.json','w'),indent=1);print(len(E),'shots',sum(e['n'] for e in E),'beats',len(set(M))-1,'pictures entered by different transitions')

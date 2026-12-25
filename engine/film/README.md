@@ -10,7 +10,7 @@ For edits where the clips tell a story to the lyrics, one beat per shot. Built a
 - Captions: small italic in a black box. Titles: tall serif, neutral grey to black and white, soft shadow.
 
 ## Files
-- `film.js` renderer (camera with real motion blur, colour, glow, embers, text), `moves.js` 26 transitions plus the ending, each used once
+- `film.js` renderer (camera with real motion blur, colour, glow, embers, text), `moves.js` 25 transitions plus the ending, each used once
 - `../film.mjs` runs it, `../ai/prep.py` cuts out and upscales only the frames that are visible
 - `example/` the edit list, scene detection and settings of the Eren and Mikasa edit. Clips and music are not in this repository.
 
