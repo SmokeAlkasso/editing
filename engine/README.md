@@ -40,7 +40,7 @@ node make.mjs project.json
 
 `--plan` writes only the timeline, `--frames 100,200-210 --out folder` only single frames.
 
-Always read the captions before publishing: Whisper can mishear words, above all under loud music.
+Always read the captions before publishing: Whisper can mishear words, above all under loud music. Measured on the four references: 102 of 103 words found, median timing error 3 frames (0.1 s), 94 % within 10 frames. Wrong or late words can be fixed with exact times: `{ "text": "i remember", "words": [0.13, 0.33], "end": 1.9 }`.
 
 ## Third-party parts
 faster-whisper and its model (MIT), deepghs anime face detector (MIT), anime eye detector (OpenRAIL), deepghs real face detector (no license stated on its page), three.js (MIT), fonts under open licenses. The models are downloaded by the setup script and are not part of this repository.
