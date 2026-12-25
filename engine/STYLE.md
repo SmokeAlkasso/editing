@@ -85,3 +85,16 @@ Roboto and Arial were confirmed by shape matching (0.88 and 0.79). Montserrat, G
 | Distance of the focal point | 0.125 | 0.125 | 50 % (no effect) |
 
 *Conclusion:* neighbours share detail level and colour temperature, while brightness changes. With 68 cuts and four tests this is a tendency, not proof. Visible patterns: eye cuts to eye (r1 387→391), silhouette to eye (r1 376→383), wide to face, a new scene on nearly every cut, subject always readable.
+
+## 8. Shot sizes and framing (measured with face and eye detection, 76 shots after the drop)
+| No face found | Small face | Medium | Close-up | Eyes only |
+|---|---|---|---|---|
+| 42 % | 7 % | 13 % | 26 % | 12 % |
+
+- The detector misses some stylised or shadowed faces, so the real share of faces is somewhat higher.
+- None of the four drops opens on a close-up. Refs 1 and 4 end on eyes.
+- Close and wide shots alternate at 53 % of the cuts (random order: 46 %, P = 0.13). A weak tendency, not proof.
+- Face position does not carry over from cut to cut (distance 0.269, random 0.270).
+- Refs 1, 2 and 4 squeeze the picture horizontally (estimated by eye, about ×0.56 to ×0.75), which is why faces look narrow. In 9:16 the engine uses a milder squeeze (×0.62 to ×0.82) and follows the face.
+
+*Conclusion:* the engine never opens the drop on a close-up if it can avoid it, ends on a face or eyes, and mixes close and wide.

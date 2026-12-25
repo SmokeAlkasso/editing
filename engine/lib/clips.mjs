@@ -30,18 +30,22 @@ export function analyzeClip(file) {
     const s = feat(Math.min(b - 1, a + 2)), m = feat((a + b) >> 1), t = feat(Math.max(a, b - 3));
     if (m.sd < .02 && s.sd < .02) continue; // blank
     const mot = Array.from(D.slice(a + 1, b)), peak = mot.length ? a + 1 + mot.indexOf(Math.max(...mot)) : a;
-    const scene = file + '#' + c; shots.push({ file, scene, still, w: st.width, h: st.height, bars, t0: a / fps, t1: still ? 4 : b / fps, motion: mean(mot), peak: peak / fps, peakV: mot.length ? Math.max(...mot) : 0, s, m, t });
+    const scene = file + '#' + c, qs = []; if (!still && b - a > 2 * fps) for (let i = a + 2; i < b - 2; i += fps >> 1) qs.push([+(i / fps).toFixed(2), feat(i).q.map(v => +v.toFixed(3))]); shots.push({ qs, file, scene, still, w: st.width, h: st.height, bars, t0: a / fps, t1: still ? 4 : b / fps, motion: mean(mot), peak: peak / fps, peakV: mot.length ? Math.max(...mot) : 0, s, m, t });
     // long takes also become several short "moments" (best motion + contrast first) so the drop never has to repeat a clip
     const len = b - a, wl = Math.round(1.25 * fps); if (!still && len > 2 * fps) { const ws = []; for (let q = a + 1; q + wl < b; q += wl) { const mm = Array.from(D.slice(q + 1, q + wl)), M = feat(q + (wl >> 1)); if (M.sd < .03) continue; ws.push({ q, mm, M, v: mean(mm) * 12 + M.sd }); }
       ws.sort((x, y) => y.v - x.v).slice(0, 10).sort((x, y) => x.q - y.q).forEach(({ q, mm, M }) => shots.push({ file, scene, still, w: st.width, h: st.height, bars, win: true, t0: q / fps, t1: (q + wl) / fps, motion: mean(mm), peak: (q + 1 + mm.indexOf(Math.max(...mm))) / fps, peakV: Math.max(...mm), s: feat(q + 1), m: M, t: feat(q + wl - 2) })); }
   }
   return shots;
 }
+// brightness distribution of exactly the part of a take that is used
+export function toneQ(s, t0, t1) { const Q = (s.qs || []).filter(([t]) => t > t0 - .3 && t < t1 + .3); return Q.length ? Q[0][1].map((_, i) => mean(Q.map(q => q[1][i]))) : s.m.q; }
 // Reference tone statistic: how much of the frame is crushed to shadow / blown to light. Solve a sigmoid that puts THIS shot there.
-export function solveTone(q, sh, hi) {
+export function solveTone(q, sh, hi, skin) {
   const at = p => { const k = clamp(p, 0, 1) * 20, i = Math.min(19, k | 0); return q[i] + (q[i + 1] - q[i]) * (k - i); };
   const share = v => { let i = 0; while (i < 20 && q[i + 1] < v) i++; return clamp((i + (v - q[i]) / Math.max(1e-3, q[i + 1] - q[i])) / 20, 0, 1); };
   const S = clamp(.65 * sh + .35 * share(.3), .12, .85), H = clamp(.65 * hi + .35 * (1 - share(.7)), .05, .6);
   let lo = at(S), up = at(1 - H); if (up - lo < .12) { const c = (up + lo) / 2; lo = c - .06; up = c + .06; }
-  const k = clamp(2.58 / (up - lo), 5, 17); return { k: +k.toFixed(3), m: +(((lo + up) / 2) + .44 / k).toFixed(4) }; // logistic: .15 at lo, .7 at up
+  const k = clamp(2.58 / (up - lo), 5, 17); let m = (lo + up) / 2 + .44 / k;
+  if (skin && skin[1] > .02) { const want = .8, mx = skin[1] - Math.log(want / (1 - want)) / k; const floor = at(1 - Math.min(.5, hi + .15)) - .85 / k; m = clamp(Math.min(m, Math.max(mx, floor, m - .2)), .02, 1); } // lit skin must reach the highlight range, as in all four references, but never by washing out the rest of the picture
+  return { k: +k.toFixed(3), m: +m.toFixed(4) }; // logistic: .15 at lo, .7 at up
 }

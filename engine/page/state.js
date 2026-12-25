@@ -65,8 +65,8 @@ export function textState(f, T, P) {
   const out = []; for (let q = 0; q < T.texts.length; q++) {
     const t = T.texts[q], st = P[t.kind]; if (f < t.words[0].f - (t.kind === 'caption' && st.mode === 'slice' ? 0 : 0) || f >= t.end) { if (!(t.kind === 'title' && st.fade && f >= t.end && f < t.end + st.fade)) continue; }
     const vis = t.words.filter(w => w.f <= f), lastw = vis.at(-1), since = f - lastw.f, nx = t.words[vis.length], next = nx ? nx.f - f : t.end - f, r = hash(f, q, T.seed), r2 = hash(f, q + 50, T.seed);
-    let text = vis.map(w => w.w).join(' '); if (st.upper) text = text.toUpperCase();
-    const o = { kind: t.kind, st, text, x: st.x ?? .5, y: st.y, sy: 1, sx: 1, wave: 0, slice: 0, blur: 0, op: 1, seed: f, glowBox: 0 };
+    let text = vis.map(w => w.w).join(' '); if (st.upper) text = text.toUpperCase(); if (st.lower) text = text.toLowerCase();
+    const o = { kind: t.kind, st, text, x: st.x ?? .5, y: st.y ?? .5, sy: 1, sx: 1, wave: 0, slice: 0, blur: 0, op: 1, seed: f, glowBox: 0 };
     if (t.kind === 'caption') {
       if (st.mode === 'stretch1') { if (since === 0) { o.sy = 9.5; o.wave = .5; } else if (since > 1 && next > 1 && r < st.blink) continue; else if (since > 1 && r2 < st.warp) o.slice = .5; else if (since === 1) o.skew = .06; }      // r1 24, 29, 135
       if (st.mode === 'stretchFull') { if (since <= 1) { o.sy = 60; } else if (since === 2 && r < .7) continue; else if (r2 < st.blink) continue; }                                                                    // r3 28-29, 104-107

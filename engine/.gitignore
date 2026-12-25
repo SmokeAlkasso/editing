@@ -1,3 +1,6 @@
 node_modules/
 .work-*/
 *.timeline.json
+.ai/
+.cache.json
+*-styles.jpg
