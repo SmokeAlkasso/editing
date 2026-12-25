@@ -1,0 +1,170 @@
+{
+ "sound": "src/sound.mp3",
+ "length": 17.0,
+ "first": 0.0604,
+ "period": 0.6096,
+ "dropBeat": 11,
+ "love": {
+  "mid": 0.52,
+  "gam": [
+   0.72,
+   1.25
+  ],
+  "maxGain": 1.9,
+  "con": 0.45,
+  "pop": 0,
+  "sat": [
+   1.12,
+   0.42,
+   0.68,
+   0.6
+  ],
+  "sh": [
+   0.012,
+   0.012,
+   0.035
+  ],
+  "hi": [
+   0.035,
+   0.016,
+   0
+  ]
+ },
+ "kill": {
+  "mid": 0.33,
+  "gam": [
+   0.75,
+   1.45
+  ],
+  "maxGain": 2.1,
+  "con": 0.85,
+  "pop": 1,
+  "sat": [
+   1.22,
+   0.35,
+   0.5,
+   0.45
+  ],
+  "sh": [
+   0.0,
+   0.004,
+   0.016
+  ],
+  "hi": [
+   0.0,
+   0.006,
+   0.014
+  ]
+ },
+ "G": {
+  "glowLove": 0.46,
+  "glowDrop": 0.34
+ },
+ "pulses": [
+  {
+   "beat": 22,
+   "z": 0.16,
+   "shake": 0.02,
+   "rgb": 9
+  }
+ ],
+ "styles": {
+  "cap": {
+   "font": "Arimo",
+   "style": "italic",
+   "weight": 500,
+   "cap": 0.042,
+   "x": 0.5,
+   "y": 0.785,
+   "sx": 0.66,
+   "box": true
+  },
+  "big": {
+   "font": "Gelasio",
+   "style": "normal",
+   "weight": 600,
+   "cap": 0.3,
+   "x": 0.5,
+   "y": 0.6,
+   "sx": 0.4,
+   "ls": -0.02,
+   "diff": true,
+   "pop": true,
+   "shadow": [
+    0.006,
+    -0.0035
+   ]
+  },
+  "sig": {
+   "font": "Roboto",
+   "style": "italic",
+   "weight": 500,
+   "cap": 0.058,
+   "x": 0.66,
+   "y": 0.7,
+   "sx": 1,
+   "diff": true,
+   "pop": true,
+   "shadow": [
+    0.004,
+    -0.0022
+   ]
+  }
+ },
+ "texts": [
+  {
+   "kind": "cap",
+   "text": "i",
+   "t": 0.375,
+   "end": 0.64
+  },
+  {
+   "kind": "cap",
+   "text": "i fell",
+   "t": 0.64,
+   "end": 1.21
+  },
+  {
+   "kind": "cap",
+   "text": "i fell in",
+   "t": 1.21,
+   "end": 1.675
+  },
+  {
+   "kind": "cap",
+   "text": "i fell in love",
+   "t": 1.675,
+   "end": 2.5
+  },
+  {
+   "kind": "big",
+   "text": "WITH",
+   "t": 3.66,
+   "end": 4.04
+  },
+  {
+   "kind": "big",
+   "text": "A",
+   "t": 4.04,
+   "end": 4.31
+  },
+  {
+   "kind": "big",
+   "text": "KIL-",
+   "t": 4.31,
+   "end": 4.89
+  },
+  {
+   "kind": "big",
+   "text": "KILLER",
+   "t": 4.89,
+   "end": 5.52
+  },
+  {
+   "kind": "sig",
+   "text": "SMOKE",
+   "t": 12.26,
+   "end": 12.8
+  }
+ ]
+}

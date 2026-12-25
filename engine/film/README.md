@@ -1,0 +1,25 @@
+# Film engine for story edits (60 fps)
+
+For edits where the clips tell a story to the lyrics, one beat per shot. Built after the Kaneki reference: "Fell in Love with a Killer".
+
+## What the reference does (measured, 1,037 frames, 60 fps, 1:1)
+- Same song as the edit: audio match 0.995. A new shot on every beat (0.61 s), one shot held for 3 beats at 13.4 s.
+- Lyrics: `i` 0.38 · `fell` 0.64 · `in` 1.21 · `love` 1.68 · `WITH` 3.66 · `A` 4.04 · `KIL-` 4.31 · `KILLER` 4.89 to 5.52 s.
+- Hardly any transition repeats: zoom blur, white bloom (fades over about 0.4 s), side pan, liquid melt, dive into black, inset box, half-screen panel, side doors, vertical slide, red smear.
+- No inverted frames. High contrast, red kept as the accent colour.
+- Captions: small italic in a black box. Titles: tall serif, neutral grey to black and white, soft shadow.
+
+## Files
+- `film.js` renderer (camera with real motion blur, colour, glow, embers, text), `moves.js` 26 transitions plus the ending, each used once
+- `../film.mjs` runs it, `../ai/prep.py` cuts out and upscales only the frames that are visible
+- `example/` the edit list, scene detection and settings of the Eren and Mikasa edit. Clips and music are not in this repository.
+
+```bash
+.ai/venv/bin/python ai/prep.py edl.json scenes.json src up
+```
+```bash
+node film.mjs path/to/edit
+```
+`FAST=1` before the first command and `--src fast` give a quick preview without upscaling.
+
+Upscaler: Real-ESRGAN `realesr-animevideov3` (BSD-3), converted by `ai/build_upscaler.py`.

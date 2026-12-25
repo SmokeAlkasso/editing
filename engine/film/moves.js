@@ -1,0 +1,36 @@
+// 26 different transitions. u = seconds relative to the beat. out/in return camera changes, mix/fx return shader values.
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (u, a, b) => cl((u - a) / (b - a)), eo = x => 1 - (1 - x) ** 3, eo5 = x => 1 - (1 - x) ** 5, ei = x => x * x * x, ei2 = x => x * x, io = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, lz = (x, m) => Math.exp(x * Math.log(m)), dec = (u, k) => u < 0 ? 0 : Math.exp(-u / k);
+export const MOVES = {
+  zoom:     { pre: .13, post: .22, sh: 3.2, out: u => ({ z: lz(ei(P(u, -.13, .03)), 2.8) }), in: u => ({ x: -.13 * (1 - eo(P(u, -.03, .22))), z: lz(1 - eo(P(u, -.03, .16)), 1.18) }), mix: u => P(u, -.04, .025) },
+  bloom:    { pre: .06, post: .55, sh: 1, out: u => ({ z: 1 + .06 * P(u, -.06, 0) }), in: u => ({ z: lz(1 - eo(P(u, 0, .55)), 1.13) }), mix: u => P(u, -.03, .01), fx: u => ({ flash: u < 0 ? .9 * P(u, -.05, 0) : .96 * dec(u, .15) }) },
+  pan:      { pre: .1, post: .2, sh: 2.6, out: u => ({ x: -.62 * ei(P(u, -.1, .02)) }), in: u => ({ x: .5 * (1 - eo5(P(u, -.02, .2))) }), mix: u => P(u, -.022, .022) },
+  melt:     { pre: .12, post: .3, sh: 1, mode: 8, out: u => ({ z: 1 + .1 * P(u, -.12, .06) }), in: u => ({ z: lz(1 - eo(P(u, -.05, .3)), 1.16) }), mix: u => P(u, -.1, .1), fx: u => ({ flash: .5 * (u < 0 ? P(u, -.07, 0) : dec(u, .1)) }) },
+  lightburn:{ pre: .17, post: .2, sh: 1, mode: 6, col: [1, .55, .2], par: [.75, .16], mix: u => io(P(u, -.17, .14)), in: u => ({ z: 1.06 - .06 * eo(P(u, -.1, .3)) }) },
+  dive:     { pre: .16, post: .4, sh: 3, out: u => ({ z: lz(ei2(P(u, -.16, 0)), 4.2) }), in: u => ({ z: lz(1 - eo(P(u, 0, .4)), .9), r: .03 * (1 - eo(P(u, 0, .4))) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ gain: u < 0 ? 1 - ei2(P(u, -.13, -.01)) : eo(P(u, .02, .34)) }) },
+  slash:    { pre: .07, post: .3, sh: 1.2, mode: 5, par: [-.52], mix: u => u < 0 ? 0 : io(P(u, 0, .27)), in: u => ({ z: lz(1 - eo(P(u, 0, .3)), 1.22) }), fx: u => ({ line: u < 0 ? P(u, -.07, -.01) : dec(u, .09) }) },
+  redsmear: { pre: .11, post: .34, sh: 1, mode: 14, mix: u => P(u, -.11, .05), out: u => ({ z: 1 + .08 * P(u, -.1, 0) }), in: u => ({ z: lz(1 - eo(P(u, 0, .34)), 1.2) }), fx: u => ({ red: u < 0 ? P(u, -.09, 0) : dec(u, .13) }) },
+  iris:     { pre: .05, post: .32, sh: 1.2, mode: 7, mix: u => eo(P(u, -.05, .3)), in: u => ({ z: lz(1 - eo(P(u, -.05, .36)), 2.1) }), out: u => ({ z: 1 + .2 * P(u, -.05, .3) }) },
+  leak:     { pre: .16, post: .3, sh: 1, mode: 16, col: [1, .74, .3], mix: u => P(u, -.16, .22) },
+  impact:   { pre: .1, post: .42, sh: 2.4, out: u => ({ z: lz(ei(P(u, -.1, 0)), 1.9) }), in: u => ({ z: lz(1 - eo5(P(u, 0, .34)), 1.75) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ flash: u < 0 ? .85 * ei(P(u, -.06, 0)) : 1.0 * dec(u, .055), shake: .034 * dec(u, .15), rgb: 16 * dec(u, .13) }) },
+  rise:     { pre: .1, post: .2, sh: 2.6, out: u => ({ y: .7 * ei(P(u, -.1, .02)) }), in: u => ({ y: -.55 * (1 - eo5(P(u, -.02, .2))) }), mix: u => P(u, -.02, .02) },
+  panel:    { pre: .27, post: .16, sh: 1, mode: 2, mix: u => u, par: [0] },
+  spin:     { pre: .12, post: .24, sh: 2.4, out: u => ({ r: 1.25 * ei(P(u, -.12, .01)), z: 1 + .5 * ei2(P(u, -.12, .01)) }), in: u => ({ r: -.95 * (1 - eo5(P(u, -.01, .24))), z: 1 + .45 * (1 - eo(P(u, -.01, .24))) }), mix: u => P(u, -.018, .012) },
+  fire:     { pre: .2, post: .22, sh: 1, mode: 6, col: [1, .36, .06], par: [.12, .1], mix: u => io(P(u, -.2, .18)), in: u => ({ z: 1.08 - .08 * eo(P(u, -.1, .3)) }) },
+  inset:    { pre: .26, post: .12, sh: 1, mode: 4, mix: u => u },
+  punch:    { pre: .034, post: .4, sh: 1.6, mix: u => u >= 0 ? 1 : 0, in: u => { const d = dec(u, .085), w = Math.cos(u * 34); return { z: 1 + .34 * d * w, w: .1 * d }; }, fx: u => ({ gain: u < 0 ? .06 : 1, shake: .016 * dec(u, .12) }) },
+  smoke:    { pre: .22, post: .24, sh: 1, mode: 12, mix: u => P(u, -.22, .22), in: u => ({ z: 1.07 - .07 * eo(P(u, -.1, .3)) }) },
+  doors:    { pre: .24, post: .1, sh: 1, mode: 3, mix: u => u, out: u => ({ x: .012 * Math.sin(u * 60) * P(u, -.24, -.02) }), inDir: u => [.05 + .5 * P(u, -.12, 0) * (u < 0 ? 1 : 1 - P(u, 0, .1)), 0] },
+  blinds:   { pre: .15, post: .2, sh: 1, mode: 9, mix: u => P(u, -.15, .2) },
+  rays:     { pre: .08, post: .6, sh: 1.4, out: u => ({ z: 1 + .25 * ei(P(u, -.08, 0)) }), in: u => ({ z: lz(1 - eo(P(u, 0, .6)), 1.3) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ rays: u < 0 ? .8 * P(u, -.06, 0) : dec(u, .22), flash: .5 * dec(u, .06), shake: .02 * dec(u, .2) }) },
+  glitch:   { pre: .1, post: .13, sh: 1, mode: 10, mix: u => P(u, -.1, .13), fx: u => ({ rgb: 12 * (1 - Math.abs(cl(u / .11, -1, 1))) }) },
+  pullback: { pre: .13, post: .26, sh: 3, out: u => ({ z: lz(ei(P(u, -.13, .02)), .42) }), in: u => ({ z: lz(1 - eo5(P(u, -.02, .26)), 2.6) }), mix: u => P(u, -.03, .015) },
+  silhouette:{ pre: .24, post: .14, sh: 1, mode: 11, mix: u => P(u, -.24, .12), out: u => ({ z: 1 + .05 * P(u, -.24, .1) }) },
+  eyezoom:  { pre: .22, post: .3, sh: 2.6, out: u => ({ z: lz(ei2(P(u, -.22, .03)), 6.5), eye: 1 }), in: u => ({ z: lz(1 - eo(P(u, -.05, .3)), .62) }), mix: u => P(u, -.05, .03) },
+  smear:    { pre: .14, post: .0, sh: 1, mode: 13, mix: u => P(u, -.14, 0), out: u => ({ z: 1 + .12 * P(u, -.14, 0) }) }
+};
+// panel / inset / doors geometry over time
+export const geom = {
+  panel: u => { const s = eo5(P(u, -.27, -.13)), f = ei(P(u, -.045, .05)); return [.46 * s + (1 - .46 * s) * f, .5 * (1 - s) + .24 * s * (1 - f) + .3 * Math.sin(Math.PI * f), .3 * (1 - s) + .55 * Math.sin(Math.PI * f), 0]; },
+  inset: u => { const a = P(u, -.26, -.2), g = eo(P(u, -.26, -.08)), f = ei(P(u, -.075, .05)); return [.15 + .045 * g + .62 * f, a, .002 + .16 * Math.sin(Math.PI * cl(f)), 0]; },
+  doors: u => { const s = eo(P(u, -.24, -.14)), f = ei(P(u, -.12, .015)); return [1 - .13 * s - .87 * f, 0, 0, 0]; }
+};
