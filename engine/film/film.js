@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { BLOOD_FS, bloodState, NB, NC } from './blood.js';
-import { MOVES as ALL, SMOOTH, HARD, FLASH, pulseFx, pulseZoom, geom } from './moves.js';
+import { MOVES as ALL, SMOOTH, HARD, FLASH, FLASH_MID, pulseFx, pulseZoom, geom } from './moves.js';
 const J = await (await fetch('/job.json')).json(), { W, H, FPS, shots: S, cuts: C, texts: X, G, beats, fonts } = J;
 for (const f of fonts) { const ff = new FontFace(f.family, `url(${f.url})`, { style: f.style, weight: String(f.weight) }); await ff.load(); document.fonts.add(ff); }
 THREE.ColorManagement.enabled = false; const gl = new THREE.WebGLRenderer({ antialias: false }); gl.setSize(W, H, false); gl.autoClear = false; gl.outputColorSpace = THREE.LinearSRGBColorSpace; gl.setClearColor(0, 0);
-const calm = J.motion === 'smooth', raw = J.motion === 'flash', hard = raw || J.motion === 'hard', MOVES = calm ? SMOOTH : raw ? FLASH : hard ? HARD : ALL;
+const calm = J.motion === 'smooth', raw = J.motion === 'flash', hard = raw || J.motion === 'hard', MOVES = calm ? SMOOTH : raw ? (J.level === 'mid' ? { ...FLASH, ...FLASH_MID } : FLASH) : hard ? HARD : ALL;
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; scene.add(quad);
 const rt = (w, h, t = THREE.HalfFloatType) => new THREE.WebGLRenderTarget(w, h, { depthBuffer: false, type: t, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }), V = (...a) => a.length === 2 ? new THREE.Vector2(...a) : a.length === 3 ? new THREE.Vector3(...a) : new THREE.Vector4(...a);
 const tA = rt(W, H), tB = rt(W, H), tM = rt(W, H, THREE.UnsignedByteType), tP = rt(W, H), t1 = rt(W, H), t2 = rt(W, H), tT = rt(W, H, THREE.UnsignedByteType), gw = W >> 2, gh = H >> 2, g1 = rt(gw, gh), g2 = rt(gw, gh), r1 = rt(gw, gh), out = rt(W, H, THREE.UnsignedByteType);

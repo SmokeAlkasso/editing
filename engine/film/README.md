@@ -60,3 +60,4 @@ Set as `move` in the edit list:
 - `rumble`: shaking that grows over a stretch of beats
 - `"base"` in the edit list reuses frames that were already upscaled for another shot, so a new version needs no new upscaling
 - These edits flash many times per second. Always add a flash warning when posting.
+- `"level": "mid"`: the same style with about half the flashing. Each hit flashes once instead of strobing, some pulses are pure zoom hits (`zoom`) or one short negative (`neg`).
