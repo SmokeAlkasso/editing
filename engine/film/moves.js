@@ -16,6 +16,20 @@ export const SMOOTH = {
   ripple: { pre: .13, post: .46, sh: 1, mode: 22, out: u => ({ z: 1 + .05 * S5(P(u, -.2, .2)) }), in: u => ({ z: 1 + .07 * (1 - eo(P(u, -.1, .55))) }), mix: u => 1 - (1 - P(u, -.13, .46)) ** 1.7 },
   fade: { pre: 0, post: 0, sh: 1, out: u => ({ z: 1 + .22 * S5(P(u, -.55, .25)) }), mix: () => 0, fx: u => ({ gain: 1 - S5(P(u, -.36, 0)) }) }
 };
+// ---- hard set, read off the Guts reference: few kinds, very fast, each one clean
+const HP = .11, ph = u => S5(P(u, -HP, HP)), whip = d => ({ pre: .105, post: .105, sh: 1.9, mode: 20, dir: d, mix: ph, out: u => ({ x: -d * ph(u) }), in: u => ({ x: d * (1 - ph(u)) }) });
+const flicker = u => u >= 0 && u < .30 && Math.floor((u * 60 + .5) / 2) % 2 === 0 && u > .012 ? 1 : 0; // two frames inverted, two normal (0.88-1.18 s, 2.05-2.72 s, 3.92-4.25 s)
+export const HARD = {
+  zoom: { pre: .06, post: .06, sh: 2.2, out: u => ({ z: lz(ph(u), 2.3) }), in: u => ({ z: lz(ph(u) - 1, 2.0) }), mix: u => S5(P(u, -.045, .045)), fx: u => ({ dof: .30 * Math.max(0, 1 - Math.abs(u) / .11) }) },
+  whipL: whip(1), whipR: whip(-1),
+  flick: { pre: .03, post: .03, sh: 1.6, out: u => ({ z: lz(ei(P(u, -.1, .02)), 1.5) }), in: u => ({ z: lz(1 - eo(P(u, -.02, .36)), 1.16), x: .012 * Math.sin(u * 95) * (1 - P(u, 0, .3)) }), mix: u => P(u, -.02, .012), fx: u => ({ inv: flicker(u), dof: u < 0 ? .5 * P(u, -.07, 0) : .62 * (1 - P(u, .03, .33)) ** 1.3 }) },
+  flash: { pre: .02, post: .02, sh: 2, out: u => ({ z: lz(ei(P(u, -.12, .02)), 1.85) }), in: u => ({ z: lz(1 - eo(P(u, 0, .30)), 1.38) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ flash: u < 0 ? 0 : u < .05 ? 1 : (1 - P(u, .05, .20)) ** 1.6, dof: u < 0 ? .3 * P(u, -.07, 0) : .5 * (1 - P(u, .04, .20)), shake: .009 * dec(u, .10), rgb: 5 * dec(u, .09) }) },
+  hard: { pre: 0, post: 0, sh: 1.4, in: u => ({ z: lz(1 - eo(P(u, 0, .16)), 1.14) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ dof: u < 0 ? 0 : .28 * (1 - P(u, 0, .06)) }) },
+  window: { pre: .265, post: .06, sh: 1, mode: 4, mix: u => u, geo: u => { const a = P(u, -.265, -.235), g = eo(P(u, -.265, -.13)), f = ei(P(u, -.085, .02)); return [.13 + .03 * g + .60 * f, a, .001 + .10 * Math.sin(Math.PI * cl(f)), 0]; }, fx: u => ({ flash: u < 0 ? 0 : .8 * (1 - P(u, 0, .12)) ** 1.5 }) },
+  dark: { pre: .02, post: .02, sh: 2, out: u => ({ z: lz(ei(P(u, -.12, .02)), 1.9) }), in: u => ({ z: 1 + .10 * (1 - eo(P(u, 0, .5))) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ flash: u < 0 ? 0 : u < .05 ? 1 : (1 - P(u, .05, .13)) ** 2, gain: u < .05 ? 1 : .10 + .90 * S5(P(u, .11, .52)) }) },
+  drop: { pre: .02, post: .02, sh: 2.4, out: u => ({ z: lz(ei2(P(u, -.40, 0)), 5.2), eye: 1 }), in: u => ({ z: lz(1 - eo5(P(u, 0, .34)), 1.7) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ gain: u < 0 ? 1 - .9 * ei(P(u, -.12, 0)) : 1, flash: u < 0 ? 0 : u < .067 ? 1 : (1 - P(u, .067, .26)) ** 1.6, dof: u < 0 ? 0 : .7 * (1 - P(u, .06, .24)), shake: .030 * dec(u, .15), rgb: 12 * dec(u, .12) }) },
+  end: { pre: 0, post: 0, sh: 1, mix: () => 0 }
+};
 export const MOVES = {
   zoom:     { pre: .13, post: .22, sh: 3.2, out: u => ({ z: lz(ei(P(u, -.13, .03)), 2.8) }), in: u => ({ x: -.13 * (1 - eo(P(u, -.03, .22))), z: lz(1 - eo(P(u, -.03, .16)), 1.18) }), mix: u => P(u, -.04, .025) },
   bloom:    { pre: .06, post: .55, sh: 1, out: u => ({ z: 1 + .06 * P(u, -.06, 0) }), in: u => ({ z: lz(1 - eo(P(u, 0, .55)), 1.13) }), mix: u => P(u, -.03, .01), fx: u => ({ flash: u < 0 ? .9 * P(u, -.05, 0) : .96 * dec(u, .15) }) },

@@ -1,0 +1,108 @@
+{
+ "sound": "mix.wav",
+ "length": 14.3333,
+ "first": 0.1445,
+ "period": 0.3733,
+ "dropBeat": 15,
+ "beats": 39,
+ "motion": "hard",
+ "fadeOut": 0.03,
+ "love": {
+  "mid": 0.32,
+  "gam": [
+   0.7,
+   1.6
+  ],
+  "maxGain": 2.4,
+  "con": 0.95,
+  "pop": 0,
+  "sat": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "sh": [
+   0,
+   0,
+   0
+  ],
+  "hi": [
+   0,
+   0,
+   0
+  ],
+  "bwr": true,
+  "rT": [
+   0.68,
+   0.84
+  ]
+ },
+ "kill": {
+  "mid": 0.32,
+  "gam": [
+   0.7,
+   1.6
+  ],
+  "maxGain": 2.4,
+  "con": 0.95,
+  "pop": 0,
+  "sat": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "sh": [
+   0,
+   0,
+   0
+  ],
+  "hi": [
+   0,
+   0,
+   0
+  ],
+  "bwr": true,
+  "rT": [
+   0.68,
+   0.84
+  ]
+ },
+ "G": {
+  "glowLove": 0.42,
+  "glowDrop": 0.46,
+  "ember": [
+   0.95,
+   0.05,
+   0.03
+  ],
+  "dust": 1.5
+ },
+ "pulses": [],
+ "styles": {
+  "sig": {
+   "font": "Roboto",
+   "style": "italic",
+   "weight": 500,
+   "cap": 0.052,
+   "x": 0.5,
+   "y": 0.8,
+   "sx": 1,
+   "diff": false,
+   "pop": true,
+   "shadow": [
+    0.004,
+    -0.0022
+   ]
+  }
+ },
+ "texts": [
+  {
+   "kind": "sig",
+   "text": "SMOKE",
+   "t": 9.56,
+   "end": 10.16
+  }
+ ]
+}

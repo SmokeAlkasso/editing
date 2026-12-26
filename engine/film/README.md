@@ -43,3 +43,13 @@ Set as `move` in the edit list:
 - `ripple`: water rings spread from the subject and reveal the next picture.
 
 `node film.mjs dir --from 9.8 --seconds 15.9` renders only that section, with the matching part of the song.
+
+## Hard version (Guts edit)
+`"motion": "hard"` in `film.json`. Read off the Guts reference (same song, audio match 0.99, 864 frames, 160.8 BPM, drop at 5.74 s): about one picture per beat, inverted flicker of two frames on / two frames off, 2 to 4 full white frames on strong hits, a small window that grows into the next shot, figures cut out on white for half a beat.
+- `zoom`, `whipL` / `whipR`, `flick`, `flash`, `hard`, `window`, `dark` (for a break) and `drop` (dives into the point given by `eye`)
+- `"bwr": true` in the grade: everything becomes black and white, only real red stays red (`rT` = how red it has to be)
+- `"paper": true` on a shot: the figure is cut out and placed on white, needs `ai/cutout.py`
+- `"loop": true` on the last shot: it ends exactly where the first picture begins
+- `ai/prep.py` upscales only the frames that are really shown
+
+`example/edl_guts.py`, `film_guts.json` and `mix_guts.sh` (puts the roar into the break before the drop) belong together. Clips and music are not in this repository.

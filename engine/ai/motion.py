@@ -10,7 +10,7 @@ o = ort.SessionOptions(); o.intra_op_num_threads = 4; o.log_severity_level = 3; 
 beat = lambda k: C['first'] + C['period'] * k; P = C['period']; O = U + '/motion'; os.makedirs(O, exist_ok=True); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None; out = json.load(open(U + '/motion.json')) if ONLY else {}; t0 = time.time(); calls = snap = 0
 for e in E:
     k = str(e['k'])
-    if ONLY and k not in ONLY: continue
+    if (ONLY and k not in ONLY) or not e.get('between', C.get('motion') == 'smooth'): continue
     mt = M[k]; idx = mt['idx']; keys = []; W = None
     for i, u in enumerate(idx):
         if i == 0 or u != idx[i - 1]: keys.append((mt['lo'] + i / mt['fps'], u))
