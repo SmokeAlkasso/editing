@@ -23,3 +23,15 @@ node film.mjs path/to/edit
 `FAST=1` before the first command and `--src fast` give a quick preview without upscaling.
 
 Upscaler: Real-ESRGAN `realesr-animevideov3` (BSD-3), converted by `ai/build_upscaler.py`.
+
+## Smooth version
+`"motion": "smooth"` in `film.json` switches to a calm set of three transition families instead of 25: `flow` (zoom that runs through the cut), `glideL` / `glideR` (both pictures slide together) and `bloom` (light), plus one `drop` flash and a fade at the end. No shaking, no jolts on the beat.
+
+`ai/motion.py` calculates the character movement between the drawn frames for every output frame (RIFE 4.25 lite, MIT). It stores only the motion; the renderer moves the full-size frames with it. Where a movement is too wild, the drawn frame is kept.
+
+```bash
+.ai/venv/bin/python ai/motion.py edl.json film.json up
+```
+`REUSE=other/up` before `ai/prep.py` takes over frames that were already upscaled for an earlier version.
+
+`blood.js`: a drop falls and hits a title on the beat, the blood spreads through the letters and runs down. Mark the title with `"blood": true` and add `"blood": {"fall": 0.38}`.

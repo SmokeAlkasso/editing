@@ -1,5 +1,14 @@
 // 25 different transitions plus the ending. u = seconds relative to the beat. out/in return camera changes, mix/fx return shader values.
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (u, a, b) => cl((u - a) / (b - a)), eo = x => 1 - (1 - x) ** 3, eo5 = x => 1 - (1 - x) ** 5, ei = x => x * x * x, ei2 = x => x * x, io = x => x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2, lz = (x, m) => Math.exp(x * Math.log(m)), dec = (u, k) => u < 0 ? 0 : Math.exp(-u / k);
+// ---- smooth set: three families whose speed runs through the cut without a break
+const S5 = x => x * x * x * (x * (6 * x - 15) + 10), HW = .2, phi = u => S5(P(u, -HW, HW)), glide = d => ({ pre: .2, post: .2, sh: 1.7, mode: 20, dir: d, out: u => ({ x: -d * phi(u) }), in: u => ({ x: d * (1 - phi(u)) }), mix: u => phi(u) });
+const bloom = (col, top, len = .46) => ({ pre: .06, post: .06, sh: 1, out: u => ({ z: 1 + .07 * S5(P(u, -.3, .1)) }), in: u => ({ z: 1 + .1 * (1 - eo(P(u, -.08, .55))) }), mix: u => S5(P(u, -.06, .06)), fx: u => ({ flash: u < 0 ? top * S5(P(u, -.15, 0)) : top * (1 - P(u, 0, len)) ** 2.4, col }) });
+export const SMOOTH = {
+  flow: { pre: .075, post: .075, sh: 2, out: u => ({ z: lz(phi(u), 2.05) }), in: u => ({ z: lz(phi(u) - 1, 1.9) }), mix: u => S5(P(u, -.07, .07)) },
+  glideL: glide(1), glideR: glide(-1), bloom: bloom([1, 1, 1], .9), redbloom: bloom([.97, .95, .95], .86, .30),
+  drop: { pre: .02, post: .02, sh: 2, out: u => ({ z: lz(S5(P(u, -.26, .06)), 1.9) }), in: u => ({ z: lz(1 - eo5(P(u, 0, .5)), 1.42) }), mix: u => P(u, -.017, .017), fx: u => ({ flash: u < 0 ? .97 * ei(P(u, -.12, 0)) : .97 * (1 - P(u, 0, .4)) ** 3, col: [1, .97, .93] }) },
+  fade: { pre: 0, post: 0, sh: 1, out: u => ({ z: 1 + .22 * S5(P(u, -.55, .25)) }), mix: () => 0, fx: u => ({ gain: 1 - S5(P(u, -.36, 0)) }) }
+};
 export const MOVES = {
   zoom:     { pre: .13, post: .22, sh: 3.2, out: u => ({ z: lz(ei(P(u, -.13, .03)), 2.8) }), in: u => ({ x: -.13 * (1 - eo(P(u, -.03, .22))), z: lz(1 - eo(P(u, -.03, .16)), 1.18) }), mix: u => P(u, -.04, .025) },
   bloom:    { pre: .06, post: .55, sh: 1, out: u => ({ z: 1 + .06 * P(u, -.06, 0) }), in: u => ({ z: lz(1 - eo(P(u, 0, .55)), 1.13) }), mix: u => P(u, -.03, .01), fx: u => ({ flash: u < 0 ? .9 * P(u, -.05, 0) : .96 * dec(u, .15) }) },
