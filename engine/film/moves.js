@@ -30,6 +30,25 @@ export const HARD = {
   drop: { pre: .02, post: .02, sh: 2.4, out: u => ({ z: lz(ei2(P(u, -.40, 0)), 5.2), eye: 1 }), in: u => ({ z: lz(1 - eo5(P(u, 0, .34)), 1.7) }), mix: u => u >= 0 ? 1 : 0, fx: u => ({ gain: u < 0 ? 1 - .9 * ei(P(u, -.12, 0)) : 1, flash: u < 0 ? 0 : u < .067 ? 1 : (1 - P(u, .067, .26)) ** 1.6, dof: u < 0 ? 0 : .7 * (1 - P(u, .06, .24)), shake: .030 * dec(u, .15), rgb: 12 * dec(u, .12) }) },
   end: { pre: 0, post: 0, sh: 1, mix: () => 0 }
 };
+// ---- flash set: no blends, no blur. n = frame relative to the cut; every effect moves in hard steps of one or two frames
+const nf = u => Math.floor(u * 60 + 1e-4), step = (n, a, d = 1) => n < 0 ? d : a[n] ?? d, inSet = (n, ...a) => a.includes(n) ? 1 : 0, cutAt = u => u >= 0 ? 1 : 0;
+const SNAP = [1.62, 1.62, 1.30, 1.30, 1.13, 1.13, 1.05, 1.05], hit = (o, z = SNAP) => ({ pre: 0, post: .02, sh: .5, mix: cutAt, in: u => ({ z: step(nf(u), z) }), ...o });
+export const FLASH = {
+  strobe: hit({ fx: u => { const n = nf(u); return { inv: inSet(n, -2, -1, 2, 3, 6, 7, 10, 11), flash: step(n, [1, 1], 0), shake: .020 * dec(u, .10), rgb: 16 * dec(u, .08) }; } }),
+  white: hit({ fx: u => { const n = nf(u); return { flash: n === 2 || n === 3 ? 0 : step(n, [1, 1, 0, 0, 1, .62, .40, .24, .13, .06], 0), gain: n === 2 || n === 3 ? 0 : 1, shake: .026 * dec(u, .11), rgb: 22 * dec(u, .07) }; } }),
+  slices: hit({ fx: u => { const n = nf(u); return { split: n < -4 || n > 7 ? 0 : [.10, .16, .24, .34, .42, .42, .30, .30, .18, .18, .08, .08][n + 4], inv: inSet(n, 0, 1), shake: .014 * dec(u, .1), rgb: 20 * Math.exp(-Math.abs(u) / .07) }; } }, [1.4, 1.4, 1.2, 1.2, 1.08, 1.08]),
+  bands: hit({ fx: u => { const n = nf(u); return { band: n < -2 || n > 7 ? 0 : [1, 1, 2, 2, 1, 1, 3, 3, 4, 4][n + 2], shake: .018 * dec(u, .1), rgb: 12 * dec(u, .08) }; } }),
+  ink: hit({ fx: u => { const n = nf(u); return { thr: n >= -2 && n < 8 ? 1 : 0, inv: inSet(n, -2, -1, 2, 3, 6, 7), shake: .022 * dec(u, .1), rgb: 14 * dec(u, .07) }; } }, [1.8, 1.8, 1.45, 1.45, 1.2, 1.2, 1.08, 1.08]),
+  red: hit({ fx: u => { const n = nf(u); return { flash: step(n, [1, 1], 0), duo: n >= 2 && n < 8 ? 1 : 0, shake: .024 * dec(u, .11), rgb: 12 * dec(u, .08) }; } }),
+  stutter: { ...hit({}), pre: .135, mix: u => { const n = nf(u); return n >= 0 || inSet(n, -8, -7, -4, -3) ? 1 : 0; }, fx: u => { const n = nf(u); return { flash: step(n, [1, 1], 0), inv: inSet(n, -7, -3, 4, 5), shake: .022 * dec(u, .1), rgb: 16 * dec(u, .08) }; } },
+  cut: hit({ fx: u => ({ inv: inSet(nf(u), 0), shake: .012 * dec(u, .07), rgb: 12 * dec(u, .05) }) }, [1.28, 1.28, 1.10, 1.10, 1.03]),
+  dark: hit({ in: u => ({ z: 1.12 }), fx: u => { const n = nf(u); return { flash: step(n, [1, 1, 1], 0), gain: n < 3 ? 1 : n >= 34 || (n >= 11 && n < 14) || (n >= 22 && n < 26) ? 1 : .035, inv: inSet(n, 11, 22, 23, 34, 35), rgb: 14 * dec(u, .06) }; } }),
+  roar: hit({ fx: u => { const n = nf(u); return { flash: step(n, [1, 1], 0), inv: inSet(n, 2, 3, 6, 7), rgb: 18 * dec(u, .1) }; } }),
+  drop: { ...hit({}), out: u => ({ z: u < -.373 ? 1 : u < -.280 ? 1.35 : u < -.187 ? 1.85 : u < -.093 ? 2.6 : 3.9, eye: 1 }), in: u => ({ z: step(nf(u), [2.2, 2.2, 2.2, 2.2, 2.2, 2.2, 1.7, 1.7, 1.35, 1.35, 1.15, 1.15, 1.06, 1.06]) }), fx: u => { const n = nf(u); return { flash: inSet(n, 0, 1, 2, 7, 8) || (n > 8 ? step(n - 9, [.5, .3, .15], 0) : 0), gain: inSet(n, -2, -1, 3, 4) ? 0 : 1, inv: inSet(n, 5, 6, 12, 13), shake: .050 * dec(u, .16), rgb: 34 * dec(u, .14) }; } },
+  end: { pre: 0, post: 0, sh: .5, mix: () => 0 }
+};
+export const pulseFx = (kind, n) => n < 0 || n > 9 ? {} : { inv: { inv: inSet(n, 0, 1) }, dbl: { inv: inSet(n, 0, 1, 4, 5) }, white: { flash: step(n, [.95, .6, .32, .15], 0) }, split: { split: step(n, [.34, .34, .20, .20, .08, .08], 0), inv: inSet(n, 0) }, band: { band: step(n, [1, 1, 2, 2], 0) }, ink: { thr: n < 6 ? 1 : 0, inv: inSet(n, 2, 3) }, red: { duo: n < 4 ? 1 : 0 } }[kind];
+export const pulseZoom = n => n < 0 ? 1 : [1.16, 1.16, 1.08, 1.08, 1.03, 1.03][n] ?? 1;
 export const MOVES = {
   zoom:     { pre: .13, post: .22, sh: 3.2, out: u => ({ z: lz(ei(P(u, -.13, .03)), 2.8) }), in: u => ({ x: -.13 * (1 - eo(P(u, -.03, .22))), z: lz(1 - eo(P(u, -.03, .16)), 1.18) }), mix: u => P(u, -.04, .025) },
   bloom:    { pre: .06, post: .55, sh: 1, out: u => ({ z: 1 + .06 * P(u, -.06, 0) }), in: u => ({ z: lz(1 - eo(P(u, 0, .55)), 1.13) }), mix: u => P(u, -.03, .01), fx: u => ({ flash: u < 0 ? .9 * P(u, -.05, 0) : .96 * dec(u, .15) }) },

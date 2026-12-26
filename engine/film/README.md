@@ -53,3 +53,10 @@ Set as `move` in the edit list:
 - `ai/prep.py` upscales only the frames that are really shown
 
 `example/edl_guts.py`, `film_guts.json` and `mix_guts.sh` (puts the roar into the break before the drop) belong together. Clips and music are not in this repository.
+
+## Flash version (Guts edit, version 2)
+`"motion": "flash"`: only hard cuts, no blends and no blur. Every effect moves in steps of one or two frames: `strobe`, `white` (white, black, white), `ink` (pure black and white), `bands` (inverted stripes), `slices` (torn strips), `red`, `stutter` (old and new picture alternate before the beat), `cut`, `dark`, `roar`, `drop`.
+- `pulses`: extra hits between the cuts (`inv`, `dbl`, `white`, `split`, `band`, `ink`, `red`), placed only where the music has a hit
+- `rumble`: shaking that grows over a stretch of beats
+- `"base"` in the edit list reuses frames that were already upscaled for another shot, so a new version needs no new upscaling
+- These edits flash many times per second. Always add a flash warning when posting.
