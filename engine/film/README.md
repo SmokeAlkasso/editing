@@ -35,3 +35,11 @@ Upscaler: Real-ESRGAN `realesr-animevideov3` (BSD-3), converted by `ai/build_ups
 `REUSE=other/up` before `ai/prep.py` takes over frames that were already upscaled for an earlier version.
 
 `blood.js`: a drop falls and hits a title on the beat, the blood spreads through the letters and runs down. Mark the title with `"blood": true` and add `"blood": {"fall": 0.38}`.
+
+## Transitions learned from r5 to r12 (smooth version)
+Set as `move` in the edit list:
+- `match`: flies into the subject, goes out of focus, and the next subject appears at the same spot.
+- `cutout`: the next character appears before its background. Needs masks: `.ai/venv/bin/python ai/cutout.py edl.json film.json up`. Start on a calm moment, because very fast hands are cut out badly.
+- `ripple`: water rings spread from the subject and reveal the next picture.
+
+`node film.mjs dir --from 9.8 --seconds 15.9` renders only that section, with the matching part of the song.

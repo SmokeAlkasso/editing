@@ -7,6 +7,13 @@ export const SMOOTH = {
   flow: { pre: .075, post: .075, sh: 2, out: u => ({ z: lz(phi(u), 2.05) }), in: u => ({ z: lz(phi(u) - 1, 1.9) }), mix: u => S5(P(u, -.07, .07)) },
   glideL: glide(1), glideR: glide(-1), bloom: bloom([1, 1, 1], .9), redbloom: bloom([.97, .95, .95], .86, .30),
   drop: { pre: .02, post: .02, sh: 2, out: u => ({ z: lz(S5(P(u, -.26, .06)), 1.9) }), in: u => ({ z: lz(1 - eo5(P(u, 0, .5)), 1.42) }), mix: u => P(u, -.017, .017), fx: u => ({ flash: u < 0 ? .97 * ei(P(u, -.12, 0)) : .97 * (1 - P(u, 0, .4)) ** 3, col: [1, .97, .93] }) },
+  // --- learned from refs 5, 6, 11 and 12
+  // match: the camera flies into the subject and lands on the next one at the same spot, out of focus in the middle (r12 555-566, 698-708, 722-732)
+  match: { pre: .085, post: .085, sh: 1.6, align: 1, out: u => ({ z: lz(phi(u), 1.75), al: phi(u) }), in: u => ({ z: lz(phi(u) - 1, 1.5), al: phi(u) - 1 }), mix: u => S5(P(u, -.055, .055)), fx: u => ({ dof: Math.cos(Math.PI / 2 * cl(u / .2, -1, 1)) ** 2 }) },
+  // cutout: the next character arrives first, its world follows out of the light (r6 786-806 and 1020-1050, r12 92-99)
+  cutout: { pre: .19, post: .52, sh: 1, mode: 21, out: u => ({ z: 1 + .10 * S5(P(u, -.3, .15)) }), in: u => ({ z: 1 + .09 * (1 - eo(P(u, -.19, .6))) }), mix: u => S5(P(u, -.02, .06)), geo: u => [S5(P(u, -.19, -.03)), u < 0 ? S5(P(u, -.13, .0)) : (1 - P(u, .02, .5)) ** 2, 0, 0] },
+  // ripple: water rings run out from the subject and leave the next picture behind (r5 303-309, 363-367)
+  ripple: { pre: .13, post: .46, sh: 1, mode: 22, out: u => ({ z: 1 + .05 * S5(P(u, -.2, .2)) }), in: u => ({ z: 1 + .07 * (1 - eo(P(u, -.1, .55))) }), mix: u => 1 - (1 - P(u, -.13, .46)) ** 1.7 },
   fade: { pre: 0, post: 0, sh: 1, out: u => ({ z: 1 + .22 * S5(P(u, -.55, .25)) }), mix: () => 0, fx: u => ({ gain: 1 - S5(P(u, -.36, 0)) }) }
 };
 export const MOVES = {

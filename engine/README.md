@@ -1,6 +1,6 @@
 # Beat edit engine
 
-Clips + one sound in, finished 9:16 edit out. Built with three.js shaders and plain code. Style study: [STYLE.md](STYLE.md).
+Clips + one sound in, finished 9:16 edit out. Built with three.js shaders and plain code. Style study: [STYLE.md](STYLE.md) and [STYLE2.md](STYLE2.md).
 
 ## Setup (once)
 ```bash
@@ -46,5 +46,5 @@ Always read the captions before publishing: Whisper can mishear words, above all
 For edits told along the lyrics, with 25 different transitions at 60 fps: [film/README.md](film/README.md).
 
 ## Third-party parts
-Real-ESRGAN anime model (BSD-3), 
+Real-ESRGAN anime model (BSD-3), RIFE 4.25 lite (MIT), anime-seg character cutout (Apache-2.0), 
 faster-whisper and its model (MIT), deepghs anime face detector (MIT), anime eye detector (OpenRAIL), deepghs real face detector (no license stated on its page), three.js (MIT), fonts under open licenses. The models are downloaded by the setup script and are not part of this repository.

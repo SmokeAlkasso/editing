@@ -7,9 +7,11 @@ E, C, U = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3
 m = onnx.load(R + '/rife425lite.onnx'); g = m.graph; gs = [n for n in g.node if n.op_type == 'GridSample'][-2:]; sg = [n for n in g.node if n.op_type == 'Sigmoid'][-1]
 names = [gs[0].input[1], gs[1].input[1], sg.output[0], gs[0].output[0], gs[1].output[0]]; del g.output[:]; g.output.extend([onnx.helper.make_tensor_value_info(n, 1, None) for n in names])
 o = ort.SessionOptions(); o.intra_op_num_threads = 4; o.log_severity_level = 3; net = ort.InferenceSession(m.SerializeToString(), o, providers=['CPUExecutionProvider'])
-beat = lambda k: C['first'] + C['period'] * k; P = C['period']; O = U + '/motion'; os.makedirs(O, exist_ok=True); out = {}; t0 = time.time(); calls = snap = 0
+beat = lambda k: C['first'] + C['period'] * k; P = C['period']; O = U + '/motion'; os.makedirs(O, exist_ok=True); ONLY = os.environ.get('ONLY', '').split(',') if os.environ.get('ONLY') else None; out = json.load(open(U + '/motion.json')) if ONLY else {}; t0 = time.time(); calls = snap = 0
 for e in E:
-    k = str(e['k']); mt = M[k]; idx = mt['idx']; keys = []; W = None
+    k = str(e['k'])
+    if ONLY and k not in ONLY: continue
+    mt = M[k]; idx = mt['idx']; keys = []; W = None
     for i, u in enumerate(idx):
         if i == 0 or u != idx[i - 1]: keys.append((mt['lo'] + i / mt['fps'], u))
     K = [keys[0]]

@@ -7,7 +7,8 @@ export function run(cmd, args, opt = {}) {
   return r.stdout;
 }
 export function decodeAudio(file, sr = 22050) {
-  const b = run('ffmpeg', ['-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', String(sr), '-f', 'f32le', '-']);
+  let b; try { b = run('ffmpeg', ['-v', 'error', '-i', file, '-vn', '-ac', '1', '-ar', String(sr), '-f', 'f32le', '-']); }
+  catch { b = run('ffmpeg', ['-v', 'error', '-i', file, '-vn', '-af', 'pan=mono|c0=0.5*c0+0.5*c1', '-ar', String(sr), '-f', 'f32le', '-']); } // some TikTok files carry an unusual channel layout
   return { sr, x: new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + (b.length & ~3))) };
 }
 export function fft(re, im) {
