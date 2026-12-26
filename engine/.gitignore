@@ -4,3 +4,4 @@ node_modules/
 .ai/
 .cache.json
 *-styles.jpg
+__pycache__/
